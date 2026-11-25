@@ -16,9 +16,12 @@ set -euo pipefail
 # ============================================================
 
 _SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# Source logUtils.sh from organiseMyProjects (adjust path if needed)
-# make sure a conda env is activated for this to work
-_LOG_UTILS="$(python3 -c 'import organiseMyProjects, os; print(os.path.dirname(organiseMyProjects.__file__))' 2>/dev/null)/logUtils.sh"
+# Source logUtils.sh from organiseMyProjects using the py313 conda env's Python
+# directly, so it works from any directory (the env is otherwise only active in
+# ~/bin via direnv). "|| true" keeps set -e from exiting silently if the lookup
+# fails; the fallback logger below then takes over.
+_CONDA_PYTHON="$HOME/miniconda3/envs/py313/bin/python"
+_LOG_UTILS="$("$_CONDA_PYTHON" -c 'import organiseMyProjects, os; print(os.path.dirname(organiseMyProjects.__file__))' 2>/dev/null || true)/logUtils.sh"
 if [[ -f "$_LOG_UTILS" ]]; then
   source "$_LOG_UTILS"
 else
