@@ -4,7 +4,7 @@
 #
 # Run from your "code root" (e.g. ~/bin) and optionally include subfolders:
 #   ./supportBundle.sh
-#   ./supportBundle.sh --code runpodTools kohyaTools
+#   ./supportBundle.sh --code recoveryTools linuxBootstrap
 #
 # Output:
 #   ./support.YYYYMMDD-N.zip   (created in the current working directory)
@@ -189,14 +189,12 @@ snapshotProject() {
   # External configs
   # ------------------------------------------------------------
   CONFIG_ROOT="${TMPDIR}/configs"
-  mkdir -p "${CONFIG_ROOT}/kohya"
-
   KOHYA_CONFIG="${HOME}/.config/kohya/kohyaConfig.json"
 
+  # kohyaConfig.json belongs to ~/Source/kohyaRunpod; include it when present
   if [[ -f "${KOHYA_CONFIG}" ]]; then
+    mkdir -p "${CONFIG_ROOT}/kohya"
     cp -a "${KOHYA_CONFIG}" "${CONFIG_ROOT}/kohya/"
-  else
-    echo "missing: ${KOHYA_CONFIG}" > "${CONFIG_ROOT}/kohya/MISSING.txt"
   fi
 
   if [[ "$HAS_RSYNC" == "1" ]]; then

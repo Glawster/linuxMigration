@@ -4,6 +4,9 @@
 
 This file contains project-specific details for the **linuxMigration** repository. For the universal development rules, see `agent-instructions.md`; for directory placement, see `documentation/repositoryLayout.md`.
 
+Kohya dataset scripts and the RunPod bootstrap have moved to
+`~/Source/kohyaRunpod`. They are no longer folders in this repo.
+
 ## Project Overview
 
 **linuxMigration** contains scripts and tools for migrating and organizing a Linux home directory from Pop!_OS to Ubuntu. It includes recovery pipelines for photos/videos, system configuration management, and home directory organization.
@@ -14,7 +17,6 @@ This file contains project-specific details for the **linuxMigration** repositor
 - System configuration management
 - Duplicate detection and filtering
 - Black/corrupt image detection
-- Integration with kohyaConfig shared configuration system
 
 ## Technology Stack
 
@@ -60,41 +62,6 @@ linuxMigration/
 │   ├── flattenRecovery.py                # Flatten directory structure
 │   ├── recoveryCommon.py                 # Shared utilities
 │   └── requirements.txt                  # Python dependencies
-├── kohyaTools/                           # Image processing & AI training (subproject)
-│   ├── kohyaConfig.py                    # Shared configuration system
-│   ├── kohyaUtils.py                     # Common utilities
-│   ├── createKohyaDirs.py                # Directory setup
-│   ├── trainKohya.py                     # LoRA training orchestration
-│   ├── img2ImgComfy.py                   # Image-to-image processing
-│   ├── batchImg2ImgComfy.py              # Batch processing
-│   ├── txt2imgComfy.py                   # Text-to-image generation
-│   ├── remoteImg2ImgComfy.py             # Remote processing
-│   ├── promptFromPhoto.py                # Prompt generation
-│   ├── inspectLora.py                    # LoRA inspection
-│   ├── copyToComfyUI.py                  # ComfyUI integration
-│   ├── migrateKohyaRemoveDate.py         # Migration utility
-│   └── documentation/                    # Tool documentation
-├── runpodTools/                          # RunPod cloud setup (subproject)
-│   ├── runpodBootstrap.sh                # Remote-side orchestrator
-│   ├── createPod.sh                      # Pod creation
-│   ├── lib/                              # Reusable functions
-│   │   ├── common.sh                     # Logging, run, die helpers
-│   │   ├── ssh.sh                        # SSH utilities
-│   │   ├── apt.sh                        # Package management
-│   │   ├── conda.sh                      # Conda setup
-│   │   ├── git.sh                        # Git operations
-│   │   ├── workspace.sh                  # State tracking
-│   │   └── diagnostics.sh                # System diagnostics
-│   ├── steps/                            # Bootstrap steps
-│   │   ├── 10_diagnostics.sh             # System checks
-│   │   ├── 20_base_tools.sh              # Base packages
-│   │   ├── 30_conda.sh                   # Miniconda setup
-│   │   ├── 40_comfyui.sh                 # ComfyUI setup
-│   │   ├── 50_kohya.sh                   # Kohya SS setup
-│   │   └── 60_upload_models.sh           # Model uploads
-│   ├── test/                             # Test suite
-│   ├── documentation/                    # RunPod docs
-│   └── runpodToolsIndex.md               # Full documentation
 ├── sidecarEditor/                        # EXIF metadata editor
 ├── organiseHome.sh                       # Main home directory migration
 ├── organiseOfficeFiles.sh                # Office document organization
@@ -170,12 +137,10 @@ echo "=== Organization Complete ==="
 
 ## Subprojects
 
-This repository contains four major subprojects, each with its own focus and tooling:
+This repository contains two major subprojects, each with its own focus and tooling:
 
 1. **recoveryTools**: Photo/video recovery pipeline for PhotoRec output
-2. **kohyaTools**: Image processing and AI model training workflows
-3. **runpodTools**: Cloud computing environment bootstrap for RunPod
-4. **linuxBootstrap**: Profile-driven configuration of the Linux machines and
+2. **linuxBootstrap**: Profile-driven configuration of the Linux machines and
    storage migration to raid-pc
 
 ### linuxBootstrap - Machine Configuration and Storage Migration
@@ -406,310 +371,6 @@ pip install -r requirements.txt
 # Installs: Pillow>=9.0.0, imagehash>=4.3.1, numpy>=1.20.0, ffmpeg-python>=0.2.0
 ```
 
-### kohyaTools - Image Processing & AI Training
-
-Tools for AI model training workflows, image processing, and ComfyUI integration.
-
-#### kohyaConfig.py - Configuration Management
-
-Shared configuration system used across multiple projects.
-
-**File Location:** `~/.config/kohya/kohyaConfig.json`
-
-**Structure:**
-```json
-{
-  "sidecarEditor": {
-    "inputRoot": "/path/to/images",
-    "outputRoot": "/path/to/outputs"
-  },
-  "photoRecovery": {
-    "sourceDir": "/path/to/photos",
-    "backupDir": "/path/to/backup"
-  },
-  "kohya": {
-    "baseDir": "/path/to/kohya",
-    "outputDir": "/path/to/outputs"
-  }
-}
-```
-
-**Usage:**
-```python
-from kohyaConfig import loadConfig, saveConfig, setLogger
-
-# Set up logging (required)
-import logging
-logger = logging.getLogger(__name__)
-setLogger(logger)
-
-# Load config
-config = loadConfig()
-inputRoot = config.get("sidecarEditor", {}).get("inputRoot")
-
-# Save config
-config.setdefault("photoRecovery", {})["sourceDir"] = "/new/path"
-saveConfig(config)
-```
-
-**API:**
-```python
-def setLogger(externalLogger: logging.Logger) -> None:
-    """Inject a logger from the calling script."""
-    pass
-
-def loadConfig() -> dict:
-    """Load configuration from standard location."""
-    pass
-
-def saveConfig(config: dict) -> None:
-    """Save configuration to standard location."""
-    pass
-
-def getConfigPath() -> Path:
-    """Get path to config file."""
-    return Path.home() / ".config" / "kohya" / "kohyaConfig.json"
-```
-
-**Logging Conventions:**
-- Use injected logger via `setLogger()`
-- Prefix dry-run operations with `"...[]"`
-- Regular operations with `"..."`
-- Use lowercase for messages
-
-#### Other kohyaTools Scripts
-
-**createKohyaDirs.py**: Set up directory structure for training
-```bash
-python3 createKohyaDirs.py --base-dir ~/kohya_projects
-```
-
-**trainKohya.py**: LoRA training orchestration
-```bash
-python3 trainKohya.py --config training_config.json
-```
-
-**img2ImgComfy.py**: Image-to-image processing via ComfyUI
-```bash
-python3 img2ImgComfy.py --input image.png --prompt "description"
-```
-
-**batchImg2ImgComfy.py**: Batch image processing
-```bash
-python3 batchImg2ImgComfy.py --input-dir ~/images --output-dir ~/outputs
-```
-
-**inspectLora.py**: Inspect LoRA model details
-```bash
-python3 inspectLora.py --model model.safetensors
-```
-
-### runpodTools - Cloud Environment Bootstrap
-
-Modular, idempotent bootstrap system for RunPod cloud GPU instances. Sets up complete development environments for AI/ML work.
-
-#### Key Features
-
-- **Idempotent**: Steps check if work is done, skip if already complete
-- **Modular**: Run individual steps, skip steps, or run from a checkpoint
-- **State Tracking**: Tracks completed steps in `/workspace/runpodTools/state.env`
-- **Smart Logging**: All output logged to timestamped files
-- **Remote Orchestration**: Run from local machine via SSH
-
-#### Directory Structure
-
-```
-runpodTools/
-├── lib/                    # Reusable library functions
-│   ├── common.sh           # Logging: log(), warn(), error(), die()
-│   ├── ssh.sh              # SSH command builders
-│   ├── apt.sh              # APT package management
-│   ├── conda.sh            # Conda environment setup
-│   ├── git.sh              # Idempotent git operations
-│   ├── workspace.sh        # Paths and state tracking
-│   └── diagnostics.sh      # System diagnostics
-├── steps/                  # Bootstrap steps (run in order)
-│   ├── 10_diagnostics.sh   # System diagnostics
-│   ├── 20_base_tools.sh    # Base system tools
-│   ├── 30_conda.sh         # Miniconda setup
-│   ├── 40_comfyui.sh       # ComfyUI installation
-│   ├── 50_kohya.sh         # Kohya SS setup
-│   └── 60_upload_models.sh # Model upload instructions
-├── runpodBootstrap.sh      # Remote-side step runner
-└── runpodToolsIndex.md     # Comprehensive documentation
-```
-
-#### Usage Examples
-
-**Basic Setup:**
-```bash
-# From local machine, bootstrap remote RunPod instance
-./runpodTools/runpodBootstrap.sh ssh root@HOST -p PORT -i ~/.ssh/id_ed25519
-
-# With Kohya SS
-./runpodTools/runpodBootstrap.sh --kohya ssh root@HOST -p PORT -i ~/.ssh/id_ed25519
-
-# Dry run (see what would happen)
-./runpodTools/runpodBootstrap.sh --dry-run ssh root@HOST -p PORT -i ~/.ssh/id_ed25519
-```
-
-**Advanced Options:**
-```bash
-# List available steps
-./runpodBootstrap.sh --list ssh root@HOST -p PORT -i KEY
-
-# Run only specific step
-./runpodBootstrap.sh --only 40_comfyui ssh root@HOST -p PORT -i KEY
-
-# Start from specific step
-./runpodBootstrap.sh --from 30_conda ssh root@HOST -p PORT -i KEY
-
-# Skip a step
-./runpodBootstrap.sh --skip 20_base_tools ssh root@HOST -p PORT -i KEY
-
-# Force rerun (ignore state)
-./runpodBootstrap.sh --force ssh root@HOST -p PORT -i KEY
-
-# Copy scripts only, don't run
-./runpodBootstrap.sh --no-run ssh root@HOST -p PORT -i KEY
-```
-
-**Direct Remote Execution:**
-```bash
-# Already on RunPod instance
-bash /workspace/runpodTools/runpodBootstrap.sh
-
-# With options
-bash /workspace/runpodTools/runpodBootstrap.sh --kohya --force
-
-# List steps
-bash /workspace/runpodTools/runpodBootstrap.sh --list
-```
-
-#### State Management
-
-State file location: `/workspace/runpodTools/state.env`
-
-```bash
-# Example state file
-DONE_DIAGNOSTICS=1
-DONE_BASE_TOOLS=1
-DONE_CONDA=1
-DONE_COMFYUI=1
-```
-
-**Reset state:**
-```bash
-rm /workspace/runpodTools/state.env
-# Or use --force flag
-```
-
-#### Library Functions
-
-**common.sh** - Core utilities:
-```bash
-source lib/common.sh
-
-log "message"              # Info logging
-warn "message"             # Warning
-error "message"            # Error
-die "message"              # Error and exit
-timestamp                  # Get timestamp
-run command                # Execute with dry-run support
-```
-
-**workspace.sh** - State tracking:
-```bash
-source lib/workspace.sh
-
-isStepDone "STEP_NAME"     # Check if step completed
-markStepDone "STEP_NAME"   # Mark step complete
-ensureDir "/path"          # Create directory if needed
-```
-
-**git.sh** - Idempotent git:
-```bash
-source lib/git.sh
-
-cloneOrUpdate "url" "/path"  # Clone or pull if exists
-```
-
-**ssh.sh** - SSH utilities:
-```bash
-source lib/ssh.sh
-
-buildSSHCommand "host" "port" "keyfile"  # Build SSH command
-```
-
-#### Adding New Steps
-
-1. Create `steps/XX_stepname.sh`:
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LIB_DIR="$(dirname "$SCRIPT_DIR")/lib"
-
-source "$LIB_DIR/common.sh"
-source "$LIB_DIR/workspace.sh"
-
-main() {
-  log "step: stepname"
-  
-  if isStepDone "STEPNAME" && [[ "${FORCE:-0}" != "1" ]]; then
-    log "already done"
-    return 0
-  fi
-  
-  # Do work here
-  run apt-get install -y package
-  run conda create -n env python=3.10
-  
-  markStepDone "STEPNAME"
-  log "done"
-}
-
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  main "$@"
-fi
-```
-
-2. Add to `ALL_STEPS` array in `runpodBootstrap.sh`
-3. Test with `--only XX_stepname`
-
-#### Troubleshooting
-
-**Check logs:**
-```bash
-ls -lrt /workspace/runpodTools/logs/
-tail -f /workspace/runpodTools/logs/bootstrap.LATEST.log
-```
-
-**Check state:**
-```bash
-cat /workspace/runpodTools/state.env
-```
-
-**Reset and retry:**
-```bash
-# Reset all
-rm /workspace/runpodTools/state.env
-
-# Or force rerun
-./runpodBootstrap.sh --force ssh root@HOST -p PORT -i KEY
-```
-
-#### Best Practices for runpodTools
-
-- **Always use `set -euo pipefail`** in step scripts
-- **Check state first**: Use `isStepDone()` before doing work
-- **Use `run` wrapper**: Supports dry-run mode
-- **Idempotent operations**: Steps should be safe to run multiple times
-- **Move conflicting files**: Don't delete, rename with timestamp
-- **Log everything**: Use `log()`, `warn()`, `error()` functions
-- **Test with --dry-run**: Always test before running on production pod
-
 ## Development Workflow
 
 ### Testing Bash Scripts
@@ -759,37 +420,6 @@ python3 dedupeImages.py --source ~/test_data --dry-run
 
 # Full pipeline
 python3 recoveryPipeline.py --source ~/test_data --dry-run
-```
-
-### Testing kohyaTools
-
-```bash
-# Test configuration
-cd kohyaTools
-python3 -c "from kohyaConfig import loadConfig; print(loadConfig())"
-
-# Test directory creation
-python3 createKohyaDirs.py --base-dir /tmp/test_kohya --dry-run
-
-# Test other tools with --help
-python3 inspectLora.py --help
-```
-
-### Testing runpodTools
-
-```bash
-# Dry run bootstrap
-cd runpodTools
-./runpodBootstrap.sh --dry-run --list
-
-# Test library functions
-bash -c "source lib/common.sh && log 'test message'"
-
-# Test state tracking
-bash -c "source lib/workspace.sh && isStepDone 'TEST' && echo 'done' || echo 'not done'"
-
-# Test step independently
-bash steps/10_diagnostics.sh
 ```
 
 ### Integration Testing
@@ -875,8 +505,6 @@ set -euo pipefail
 
 - **Home directory migrations**: Always test in isolated directories first
 - **Recovery tools**: Process in-place to avoid data loss; use `--dry-run` before actual runs
-- **RunPod bootstraps**: Use `--dry-run` to preview changes before modifying remote systems
-- **Configuration files**: Backup `~/.config/kohya/kohyaConfig.json` before modifications
 
 ## Troubleshooting
 
@@ -1056,9 +684,7 @@ tool header shows it.
 - [ ] No hardcoded paths
 - [ ] Error handling appropriate
 - [ ] Progress messages clear
-- [ ] For runpodTools: Steps are idempotent
 - [ ] For recoveryTools: In-place processing pattern followed
-- [ ] For kohyaTools: Configuration properly managed
 
 ### Code Review Focus
 - **Safety first**: Destructive operations protected
@@ -1066,9 +692,6 @@ tool header shows it.
 - **Error messages**: Helpful and actionable
 - **Dry-run support**: Present where appropriate
 - **In-place processing**: Subdirectories, not deletion (for recovery tools)
-- **Idempotency**: Safe to run multiple times (for runpodTools)
-- **State tracking**: Properly uses state file (for runpodTools)
-- **Configuration**: Uses kohyaConfig.py correctly (for kohyaTools)
 
 ### Subproject-Specific Guidelines
 
@@ -1080,21 +703,6 @@ tool header shows it.
 - Use `recoveryCommon.py` for shared utilities
 - Document supported file formats
 
-#### kohyaTools
-- Use `kohyaConfig.py` for configuration
-- Inject logger with `setLogger()`
-- Follow logging conventions (`...` prefix)
-- Support dry-run with `...[]` prefix
-- Integrate with ComfyUI where applicable
-
-#### runpodTools
-- Make all steps idempotent
-- Use state tracking (`isStepDone`, `markStepDone`)
-- Source library functions from `lib/`
-- Use `run` wrapper for dry-run support
-- Log with `log()`, `warn()`, `error()` functions
-- Test with `--dry-run` before production
-- Document new steps in runpodToolsIndex.md
 
 ## Resources
 
