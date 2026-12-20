@@ -37,7 +37,7 @@ media-center-master
 ```
 
 Bootstrap creates that launcher under `~/bin`. The repository's legacy
-`runMCM.sh` launcher remains available for the default prefix.
+`startMCM.sh` launcher remains available for the default prefix.
 
 ## Media drives
 
