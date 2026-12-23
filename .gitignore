@@ -30,20 +30,8 @@ Thumbs.db
 
 # project stuff
 runs/
-runpodTools/logs/
-runpodTools/state.env
-runpodTools/uploadModels.sh
 support.*.zip
-llavaStart.sh
-llavaAdapter.py
-comfyStart.sh
-# these are old filenames kept for backward compatibility
-startLlavaApi.sh
-runpodTools/startComfyUI.sh
-runpodTools/startLlavaApi.sh
 aw
-adapterStart.sh
-uploadModels.sh
 
 # Local mailbox credential stores
 credentials.json

@@ -115,9 +115,7 @@ REPO_ROOT = Path(__file__).resolve().parent
 
 # Subfolders that become named categories in the tree
 CATEGORY_DIRS = {
-    "kohyaTools": "Kohya Tools",
     "recoveryTools": "Recovery Tools",
-    "runpodTools": "Runpod Tools",
 }
 
 # Python files matching these patterns are library/helper files, not tools
@@ -175,6 +173,11 @@ SOURCE_REPOS: List[dict] = [
         "dir": "sidecarEditor",
         "label": "Sidecar Editor",
         "scan": ["."],
+    },
+    {
+        "dir": "kohyaRunpod",
+        "label": "Kohya and RunPod",
+        "scan": ["kohyaTools", "runpodTools", "tumblrTools/Tumblr"],
     },
 ]
 

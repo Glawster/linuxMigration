@@ -16,26 +16,33 @@ set -euo pipefail
 # ============================================================
 
 _SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# Source logUtils.sh from organiseMyProjects (adjust path if needed)
-# make sure a conda env is activated for this to work
-_LOG_UTILS="$(python3 -c 'import organiseMyProjects, os; print(os.path.dirname(organiseMyProjects.__file__))' 2>/dev/null)/logUtils.sh"
-if [[ -f "$_LOG_UTILS" ]]; then
-  source "$_LOG_UTILS"
-else
-  # Fallback: basic log function if organiseMyProjects not installed
-  logFile="/dev/null"
-  log_init()  { logFile="${HOME}/.local/state/${1}/${1}-$(date +%Y-%m-%d).log"; mkdir -p "$(dirname "$logFile")"; }
-  log_info()  { echo "...$1"; }
-  log_doing() { echo "$1..."; }
-  log_done()  { echo "...$1"; }
-  log_warn()  { echo "WARNING: $1" >&2; }
-  log_error() { echo "ERROR: $1" >&2; }
-  log_value() { echo "...$1: $2"; }
-  log_action(){ echo "...$1"; }
-  log_box()   { echo "=== $1 ==="; }
-fi
+# Source the organiseMyProjects logUtils.sh. LOG_UTILS overrides the lookup
+# (tests use it). Otherwise ask the py313 conda env's Python directly, so the
+# script works from any directory: that env is only active in ~/bin via direnv.
+# Fail fast if it cannot be found; there is no fallback logger.
+_CONDA_PYTHON="$HOME/miniconda3/envs/py313/bin/python"
 
-log_init "wowAddonHelper"
+loggingInitialize() {
+  local packageDir logUtils
+  if [[ -n "${LOG_UTILS:-}" ]]; then
+    logUtils="$LOG_UTILS"
+  else
+    packageDir="$("$_CONDA_PYTHON" -c 'import organiseMyProjects, os; print(os.path.dirname(organiseMyProjects.__file__))')" || {
+      echo "ERROR: organiseMyProjects is required in $_CONDA_PYTHON (or set LOG_UTILS)" >&2
+      exit 127
+    }
+    logUtils="${packageDir}/logUtils.sh"
+  fi
+  if [[ ! -f "$logUtils" ]]; then
+    echo "ERROR: logUtils.sh not found: $logUtils" >&2
+    exit 127
+  fi
+  # shellcheck source=/dev/null
+  source "$logUtils"
+  setApplication "wowAddonHelper"
+}
+
+loggingInitialize
 
 # ----------------------------
 # Fixed configuration (EXPLICIT)

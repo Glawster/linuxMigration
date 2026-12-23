@@ -10,7 +10,6 @@ and launchers are on `PATH`.
   - [Migrating andy-pc storage to raid-pc (migrateToRaid)](linuxBootstrap/documentation/migrateToRaid.md)
   - [raid-pc storage server](linuxBootstrap/documentation/raidPc.md)
   - [Hardware snapshots and temperature history (hardwareSnapshot)](linuxBootstrap/documentation/hardwareSnapshot.md)
-- [runpodTools: RunPod bootstrap](runpodTools/runpodToolsIndex.md)
 - [Filing Direct Payments statements (fileDpStatements)](documentation/fileDpStatements.md)
 - [Repository-specific instructions](.github/additional-instructions.md)
 - [Development guidelines](.github/agent-instructions.md)
@@ -38,9 +37,10 @@ Project records:
 | --- | --- |
 | `linuxBootstrap/` | Profile-driven configuration of the Linux machines, remote pulls and the raid-pc storage migration |
 | `recoveryTools/` | Photo/video recovery pipeline for PhotoRec output |
-| `kohyaTools/` | Image processing and LoRA training workflows |
-| `runpodTools/` | Modular bootstrap for RunPod instances |
 | `suggestUnwatched/` | Suggest the oldest unwatched shows for removal, from Plex watch state ([guide](suggestUnwatched/suggestUnwatchedIndex.md)) |
+
+Kohya dataset scripts and the RunPod bootstrap now live in
+`~/Source/kohyaRunpod`.
 
 ## Notable commands
 

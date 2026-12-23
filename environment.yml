@@ -1,4 +1,4 @@
-name: linuxMigration
+name: py313
 channels:
   - conda-forge
 dependencies:

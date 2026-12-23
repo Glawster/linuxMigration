@@ -5,6 +5,19 @@ Releases of this repository, newest first. The process is in
 
 ## Unreleased
 
+- `kohyaTools` and `runpodTools` have moved to their own repository,
+  `~/Source/kohyaRunpod`, with the pod SSH helpers `setSSH.sh`, `podGet.sh`
+  and `podPush.sh`. `myTools` lists them from there. The RunPod steps now
+  write their generated helpers (`uploadModels.sh`, `comfyStart.sh` and the
+  LLaVA scripts) into that repository, not into `~/bin`. `supportBundle.sh`
+  includes `~/.config/kohya/kohyaConfig.json` only when it exists, and the
+  conda environment in `environment.yml` is `py313`, matching `.envrc`.
+- `wowAddonHelper.sh`: runs from any directory, not only from `~/bin` with
+  direnv active. It finds organiseMyProjects' `logUtils.sh` through the
+  `py313` environment (or `LOG_UTILS`) and stops with an error when it is
+  missing instead of exiting silently.
+- The Media Center Master launcher `runMCM.sh` is now `startMCM.sh`. These
+  changes are `1.4a8`.
 - `fixDirectPaymentsStatements.sh`: files the Direct Payments timesheet
   spreadsheets into `myCabinets/Benefits/Statements` again; `1.4a4`'s
   follow-up commit had pointed it at `Benefits/Bank Statements`, the PDF
