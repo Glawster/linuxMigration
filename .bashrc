@@ -8,8 +8,14 @@ case $- in
       *) return;;
 esac
 
-# Normalise the hostname so the same file works on andy-pc, tv-pc and raid-pc.
-HOST_SHORT="$(hostname -s 2>/dev/null | tr '[:upper:]' '[:lower:]')"
+# Shared by every machine. Edit on andy-pc, then run `syncShell --confirm`;
+# edits made on other machines are replaced by the next sync.
+
+# SHELL_HOST selects the host-specific parts here and in .bash_aliases. It is
+# lowercase because tv-pc reports itself as TV-PC. RunPod hostnames are random
+# container IDs, so syncShell sets SHELL_HOST=runpod on a pod before loading
+# this file.
+SHELL_HOST="${SHELL_HOST:-$(hostname -s 2>/dev/null | tr '[:upper:]' '[:lower:]')}"
 
 # Disable Warp shell integration because it leaks escape sequences with
 # direnv/bash-preexec. This is harmless on machines where Warp is not installed.
@@ -103,18 +109,19 @@ promptGit() {
 }
 
 # Allow an explicit label override for hosts whose system names are opaque.
-case "$HOST_SHORT" in
+case "$SHELL_HOST" in
     sxb1plzcpnl487527)
         PROMPT_HOST_LABEL="${PROMPT_HOST_LABEL:-clanneolas}"
         ;;
     *)
-        PROMPT_HOST_LABEL="${PROMPT_HOST_LABEL:-$HOST_SHORT}"
+        PROMPT_HOST_LABEL="${PROMPT_HOST_LABEL:-$SHELL_HOST}"
         ;;
 esac
 
-# Make the host visually obvious when moving between the three PCs.
-# 96 = cyan (andy-pc), 92 = green (tv-pc), 93 = yellow (raid-pc).
-case "$HOST_SHORT" in
+# Make the host visually obvious when moving between the machines.
+# 96 = cyan (andy-pc), 92 = green (tv-pc), 93 = yellow (raid-pc),
+# 95 = magenta (RunPod).
+case "$SHELL_HOST" in
     andy-pc)
         PROMPT_HOST_COLOUR='96'
         ;;
@@ -123,6 +130,9 @@ case "$HOST_SHORT" in
         ;;
     raid-pc)
         PROMPT_HOST_COLOUR='93'
+        ;;
+    runpod)
+        PROMPT_HOST_COLOUR='95'
         ;;
     *)
         PROMPT_HOST_COLOUR='96'
@@ -142,7 +152,7 @@ else
 fi
 
 # Desktop-only Qt preference. raid-pc is intentionally headless.
-case "$HOST_SHORT" in
+case "$SHELL_HOST" in
     andy-pc|tv-pc)
         export QT_QPA_PLATFORMTHEME=qt5ct
         ;;
